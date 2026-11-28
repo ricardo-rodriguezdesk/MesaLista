@@ -57,13 +57,24 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
   const consumo = todos.filter((p) => seleccion.has(p.id)).reduce((s, p) => s + Math.round(p.importe * 100), 0)
   const propina = propinaPct === null ? centavos(propinaOtra) : Math.round((consumo * propinaPct) / 100)
   const aPagar = consumo + propina
-  const pagado = pagos.reduce((s, p) => s + centavos(p.monto), 0)
-  const diferencia = aPagar - pagado
 
-  // Con un solo pago, el monto sigue al total automáticamente
-  useEffect(() => {
-    setPagos((actuales) => (actuales.length === 1 ? [{ ...actuales[0], monto: pesos(aPagar) }] : actuales))
-  }, [aPagar])
+  // El último método de pago siempre cubre lo que falta: el cajero solo escribe
+  // cuánto va en los anteriores (ej. $100 en efectivo y el resto con tarjeta).
+  const ultimo = pagos.length - 1
+  const previos = pagos.slice(0, ultimo).reduce((s, p) => s + centavos(p.monto), 0)
+  const resto = aPagar - previos
+  const montos = pagos.map((p, i) => (i === ultimo ? resto : centavos(p.monto)))
+
+  const problema =
+    resto < 0
+      ? `Los pagos superan el total por ${dinero(-resto / 100)}`
+      : montos.some((m, i) => i < ultimo && m <= 0)
+        ? 'Escribe el monto de cada método de pago'
+        : resto === 0 && pagos.length > 1
+          ? 'El último método de pago quedó en $0.00; quítalo'
+          : pagos.some((p, i) => p.metodo === 'efectivo' && p.recibido !== '' && centavos(p.recibido) < montos[i])
+            ? 'El efectivo recibido no alcanza para el monto'
+            : null
 
   function alternar(ids: number[]) {
     setSeleccion((actual) => {
@@ -86,10 +97,10 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
       const { data } = await api.post<{ data: Ticket }>(`/cuentas/${cuentaId}/cobrar`, {
         ...(esTodo ? {} : { platillos: [...seleccion] }),
         propina: Number(pesos(propina)),
-        pagos: pagos.map((p) => ({
+        pagos: pagos.map((p, i) => ({
           metodo: p.metodo,
-          monto: Number(p.monto),
-          ...(p.metodo === 'efectivo' ? { recibido: Number(p.recibido || p.monto) } : {}),
+          monto: montos[i] / 100,
+          ...(p.metodo === 'efectivo' ? { recibido: p.recibido ? centavos(p.recibido) / 100 : montos[i] / 100 } : {}),
         })),
       })
       onCobrado(data.data, !esTodo)
@@ -180,7 +191,8 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
         <h3 className="mb-2 font-semibold">Pago</h3>
         <div className="space-y-3">
           {pagos.map((pago, i) => {
-            const cambio = pago.metodo === 'efectivo' ? centavos(pago.recibido) - centavos(pago.monto) : 0
+            const esUltimo = i === ultimo
+            const cambio = pago.metodo === 'efectivo' && pago.recibido !== '' ? centavos(pago.recibido) - montos[i] : 0
             return (
               <div key={i} className="space-y-2 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
                 <div className="flex gap-2">
@@ -204,22 +216,31 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <label className="flex items-center gap-2">
                     Monto $
-                    <input
-                      inputMode="decimal"
-                      value={pago.monto}
-                      onChange={(e) => cambiarPago(i, { monto: e.target.value })}
-                      className="h-10 w-28 rounded-lg px-3 ring-1 ring-stone-300"
-                    />
+                    {esUltimo ? (
+                      <span className="flex h-10 w-28 items-center rounded-lg bg-stone-100 px-3 font-medium ring-1 ring-stone-200">
+                        {pesos(Math.max(resto, 0))}
+                      </span>
+                    ) : (
+                      <input
+                        inputMode="decimal"
+                        autoFocus
+                        value={pago.monto}
+                        placeholder="0.00"
+                        onChange={(e) => cambiarPago(i, { monto: e.target.value })}
+                        className="h-10 w-28 rounded-lg bg-white px-3 ring-1 ring-stone-300"
+                      />
+                    )}
                   </label>
+                  {esUltimo && pagos.length > 1 && <span className="text-stone-500">(lo que falta)</span>}
                   {pago.metodo === 'efectivo' && (
                     <label className="flex items-center gap-2">
                       Recibido $
                       <input
                         inputMode="decimal"
                         value={pago.recibido}
-                        placeholder={pago.monto}
+                        placeholder={pesos(Math.max(montos[i], 0))}
                         onChange={(e) => cambiarPago(i, { recibido: e.target.value })}
-                        className="h-10 w-28 rounded-lg px-3 ring-1 ring-stone-300"
+                        className="h-10 w-28 rounded-lg bg-white px-3 ring-1 ring-stone-300"
                       />
                     </label>
                   )}
@@ -231,7 +252,11 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
           {pagos.length < 5 && (
             <button
               onClick={() =>
-                setPagos((a) => [...a, { metodo: 'tarjeta', monto: diferencia > 0 ? pesos(diferencia) : '', recibido: '' }])
+                // El pago que era el último deja de cubrir el total: el cajero escribe su monto
+                setPagos((a) => [
+                  ...a.map((p, j) => (j === a.length - 1 ? { ...p, monto: '' } : p)),
+                  { metodo: a[a.length - 1].metodo === 'tarjeta' ? 'efectivo' : 'tarjeta', monto: '', recibido: '' },
+                ])
               }
               className="text-sm font-medium text-marca-700"
             >
@@ -254,18 +279,14 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
           <span>A pagar</span>
           <span>{dinero(aPagar / 100)}</span>
         </div>
-        {diferencia !== 0 && (
-          <p className={`text-sm font-medium ${diferencia > 0 ? 'text-red-600' : 'text-amber-700'}`}>
-            {diferencia > 0 ? `Faltan ${dinero(diferencia / 100)}` : `Sobran ${dinero(-diferencia / 100)}`} en los pagos
-          </p>
-        )}
+        {problema && <p className="text-sm font-medium text-red-600">{problema}</p>}
       </section>
 
       {error && <Aviso>{error}</Aviso>}
 
       <button
         onClick={cobrar}
-        disabled={enviando || consumo === 0 || diferencia !== 0}
+        disabled={enviando || consumo === 0 || problema !== null}
         className="h-14 w-full rounded-xl bg-emerald-600 text-lg font-semibold text-white active:bg-emerald-700 disabled:opacity-50"
       >
         {enviando ? 'Cobrando…' : `Cobrar ${dinero(aPagar / 100)}`}
