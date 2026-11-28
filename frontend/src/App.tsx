@@ -5,6 +5,8 @@ import { INICIO_POR_ROL } from './auth/rutas'
 import { Layout } from './layout/Layout'
 import { AuthCallback } from './pages/AuthCallback'
 import { Login } from './pages/Login'
+import { CuentaPage } from './pages/cuenta/CuentaPage'
+import { MesasPage } from './pages/mesas/MesasPage'
 import { Pendiente } from './pages/Pendiente'
 
 function Inicio() {
@@ -25,7 +27,8 @@ export default function App() {
               <Route index element={<Inicio />} />
 
               <Route element={<RutaProtegida roles={['mesero', 'cajero']} />}>
-                <Route path="/mesas" element={<Pendiente titulo="Mesas" />} />
+                <Route path="/mesas" element={<MesasPage />} />
+                <Route path="/cuentas/:id" element={<CuentaPage />} />
               </Route>
               <Route element={<RutaProtegida roles={['cocina']} />}>
                 <Route path="/cocina" element={<Pendiente titulo="Cocina" />} />
