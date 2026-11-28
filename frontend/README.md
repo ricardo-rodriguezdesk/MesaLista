@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# MesaLista — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web (SPA) en React + Vite + TypeScript que consume la API de Laravel.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 o superior
+- La API de MesaLista corriendo (ver `../backend`)
 
-## React Compiler
+## Instalación
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+La aplicación queda en `http://localhost:5173`.
+
+## Variables de entorno
+
+| Variable | Descripción |
+|----------|-------------|
+| `VITE_API_URL` | URL de la API de Laravel, por ejemplo `http://127.0.0.1:8000/api` |
+| `VITE_SUPABASE_URL` | URL del proyecto de Supabase (tiempo real) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Llave **pública** de Supabase. Nunca la llave secreta |
+| `VITE_SUPABASE_REALTIME_CANAL` | Canal de avisos en tiempo real (`mesalista`) |
+
+## Estructura
+
+```
+src/
+├── auth/      Sesión (token de Sanctum), rutas protegidas por rol
+├── layout/    Barra de navegación y componentes generales
+├── lib/       Cliente de la API y tipos
+└── pages/     Pantallas
+```
+
+## Scripts
+
+- `npm run dev`: servidor de desarrollo
+- `npm run build`: compilación para producción (carpeta `dist/`)
+- `npm run lint`: revisión de código con oxlint
