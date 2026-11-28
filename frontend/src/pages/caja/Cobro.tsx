@@ -65,16 +65,19 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
   const resto = aPagar - previos
   const montos = pagos.map((p, i) => (i === ultimo ? resto : centavos(p.monto)))
 
-  const problema =
-    resto < 0
+  // Efectivo: "Paga con" es el billete que entrega el cliente; si es menor a lo que se cobra, no alcanza
+  const noAlcanza = (p: PagoForm, i: number) =>
+    p.metodo === 'efectivo' && p.recibido !== '' && centavos(p.recibido) < montos[i]
+
+  const problema = pagos.some(noAlcanza)
+    ? 'El efectivo con el que paga el cliente no alcanza para lo que se le cobra'
+    : resto < 0
       ? `Los pagos superan el total por ${dinero(-resto / 100)}`
       : montos.some((m, i) => i < ultimo && m <= 0)
         ? 'Escribe el monto de cada método de pago'
         : resto === 0 && pagos.length > 1
           ? 'El último método de pago quedó en $0.00; quítalo'
-          : pagos.some((p, i) => p.metodo === 'efectivo' && p.recibido !== '' && centavos(p.recibido) < montos[i])
-            ? 'El efectivo recibido no alcanza para el monto'
-            : null
+          : null
 
   function alternar(ids: number[]) {
     setSeleccion((actual) => {
@@ -215,7 +218,7 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <label className="flex items-center gap-2">
-                    Monto $
+                    Cobrar $
                     {esUltimo ? (
                       <span className="flex h-10 w-28 items-center rounded-lg bg-stone-100 px-3 font-medium ring-1 ring-stone-200">
                         {pesos(Math.max(resto, 0))}
@@ -234,17 +237,20 @@ export function Cobro({ cuentaId, onCobrado }: { cuentaId: number; onCobrado: (t
                   {esUltimo && pagos.length > 1 && <span className="text-stone-500">(lo que falta)</span>}
                   {pago.metodo === 'efectivo' && (
                     <label className="flex items-center gap-2">
-                      Recibido $
+                      Paga con $
                       <input
                         inputMode="decimal"
                         value={pago.recibido}
-                        placeholder={pesos(Math.max(montos[i], 0))}
+                        placeholder="Opcional"
                         onChange={(e) => cambiarPago(i, { recibido: e.target.value })}
                         className="h-10 w-28 rounded-lg bg-white px-3 ring-1 ring-stone-300"
                       />
                     </label>
                   )}
                   {cambio > 0 && <span className="font-semibold text-emerald-700">Cambio {dinero(cambio / 100)}</span>}
+                  {noAlcanza(pago, i) && (
+                    <span className="font-semibold text-red-600">No alcanza: faltan {dinero(-cambio / 100)}</span>
+                  )}
                 </div>
               </div>
             )
