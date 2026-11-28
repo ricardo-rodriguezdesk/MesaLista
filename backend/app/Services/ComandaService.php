@@ -136,6 +136,10 @@ class ComandaService
                 $this->error('platillo', 'El platillo ya estaba cancelado.');
             }
 
+            if ($detalle->ticket_id !== null) {
+                $this->error('platillo', 'El platillo ya fue cobrado.');
+            }
+
             if ($detalle->estado !== CuentaDetalle::PENDIENTE && ! $usuario->tieneRol(Rol::ADMINISTRADOR)) {
                 abort(403, 'La cocina ya empezó a preparar este platillo. Solo el administrador puede cancelarlo.');
             }

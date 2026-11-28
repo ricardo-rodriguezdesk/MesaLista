@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BitacoraController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\CobroController;
 use App\Http\Controllers\Api\CocinaController;
 use App\Http\Controllers\Api\CroquisController;
 use App\Http\Controllers\Api\CuentaController;
@@ -58,6 +59,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('cuentas/{cuenta}/cancelar', [CuentaController::class, 'cancelarCuenta']);
         Route::patch('platillos/{detalle}/entregar', [CocinaController::class, 'entregar']);
         Route::post('platillos/{detalle}/cancelar', [CuentaController::class, 'cancelarPlatillo']);
+    });
+
+    // Caja: cobro y tickets
+    Route::middleware('rol:'.Rol::CAJERO)->group(function () {
+        Route::get('cuentas/{cuenta}/division', [CobroController::class, 'division']);
+        Route::post('cuentas/{cuenta}/cobrar', [CobroController::class, 'cobrar']);
+        Route::get('tickets/{ticket}', [CobroController::class, 'ticket']);
     });
 
     // Cocina

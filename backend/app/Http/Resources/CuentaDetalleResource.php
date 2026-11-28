@@ -11,6 +11,7 @@ class CuentaDetalleResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'ticket_id' => $this->ticket_id,
             'producto_id' => $this->producto_id,
             'producto' => $this->whenLoaded('producto', fn () => $this->producto->nombre),
             'cantidad' => $this->cantidad,
