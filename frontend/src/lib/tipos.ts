@@ -101,3 +101,61 @@ export interface Cuenta {
   cerrada_en: string | null
   platillos: Platillo[]
 }
+
+export interface PedidoCocina {
+  id: number
+  cuenta_id: number
+  mesa: string | null
+  mesero: string | null
+  producto: string | null
+  cantidad: number
+  notas: string | null
+  comensal: number | null
+  estado: EstadoPlatillo
+  enviado_en: string | null
+  minutos_espera: number
+}
+
+export interface CuentaEnCurso {
+  id: number
+  mesa: { id: number; nombre: string }
+  mesero: string
+  comensales: number
+  estado: EstadoCuenta
+  total: number
+  abierta_en: string | null
+}
+
+export interface GrupoDivision {
+  comensal: number | null
+  platillos: { id: number; producto: string; cantidad: number; importe: number }[]
+  subtotal: number
+  iva: number
+  total: number
+}
+
+export interface Division {
+  cuenta_id: number
+  total_por_cobrar: number
+  comensales: GrupoDivision[]
+}
+
+export type MetodoPago = 'efectivo' | 'tarjeta' | 'transferencia'
+
+export interface Ticket {
+  id: number
+  folio: string
+  fecha: string | null
+  cuenta_id: number
+  mesa: string | null
+  mesero: string | null
+  platillos: { producto: string | null; cantidad: number; precio_unitario: number; importe: number }[]
+  subtotal: number
+  iva: number
+  total: number
+  propina: number
+  total_pagado: number
+  pagos: { metodo: MetodoPago; monto: number; recibido: number | null; cambio: number }[]
+  cambio: number
+  facturado: boolean
+}

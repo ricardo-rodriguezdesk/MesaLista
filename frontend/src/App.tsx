@@ -5,6 +5,8 @@ import { INICIO_POR_ROL } from './auth/rutas'
 import { Layout } from './layout/Layout'
 import { AuthCallback } from './pages/AuthCallback'
 import { Login } from './pages/Login'
+import { CajaPage } from './pages/caja/CajaPage'
+import { CocinaPage } from './pages/cocina/CocinaPage'
 import { CuentaPage } from './pages/cuenta/CuentaPage'
 import { MesasPage } from './pages/mesas/MesasPage'
 import { Pendiente } from './pages/Pendiente'
@@ -31,10 +33,10 @@ export default function App() {
                 <Route path="/cuentas/:id" element={<CuentaPage />} />
               </Route>
               <Route element={<RutaProtegida roles={['cocina']} />}>
-                <Route path="/cocina" element={<Pendiente titulo="Cocina" />} />
+                <Route path="/cocina" element={<CocinaPage />} />
               </Route>
               <Route element={<RutaProtegida roles={['cajero']} />}>
-                <Route path="/caja" element={<Pendiente titulo="Caja" />} />
+                <Route path="/caja" element={<CajaPage />} />
               </Route>
               <Route element={<RutaProtegida roles={[]} />}>
                 <Route path="/admin" element={<Pendiente titulo="Administración" />} />

@@ -19,3 +19,25 @@ body {
   @apply bg-stone-100 text-stone-900 antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Al imprimir el ticket solo se imprime el ticket */
+@media print {
+  body {
+    background: white;
+  }
+  .no-imprimir,
+  header {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .fondo-modal {
+    position: static !important;
+    background: transparent !important;
+  }
+  [role='dialog'] {
+    box-shadow: none !important;
+    max-height: none !important;
+  }
+}
