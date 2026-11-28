@@ -22,6 +22,7 @@ class CuentaDetalle extends Model
 
     protected $fillable = [
         'cuenta_id',
+        'ticket_id',
         'producto_id',
         'cantidad',
         'precio_unitario',
@@ -51,5 +52,13 @@ class CuentaDetalle extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    /**
+     * Ticket con el que se cobró el platillo (nulo mientras no se cobra).
+     */
+    public function ticket(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class);
     }
 }

@@ -37,6 +37,14 @@ class Ticket extends Model
         return $this->belongsTo(Cuenta::class);
     }
 
+    /**
+     * Platillos que se cobraron en este ticket.
+     */
+    public function detalles(): HasMany
+    {
+        return $this->hasMany(CuentaDetalle::class);
+    }
+
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class);
