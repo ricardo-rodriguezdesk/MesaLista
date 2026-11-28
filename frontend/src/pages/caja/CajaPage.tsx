@@ -4,7 +4,7 @@ import { Modal } from '../../components/Modal'
 import { useTiempoReal } from '../../hooks/useTiempoReal'
 import { Cargando } from '../../layout/Cargando'
 import { api, mensajeDeError } from '../../lib/api'
-import { dinero, minutosDesde } from '../../lib/formato'
+import { dinero, tiempoDesde } from '../../lib/formato'
 import type { CuentaEnCurso, Ticket } from '../../lib/tipos'
 import { Cobro } from './Cobro'
 import { TicketVista } from './TicketVista'
@@ -52,7 +52,7 @@ export function CajaPage() {
             <div>
               <div className="text-lg font-bold">Mesa {c.mesa.nombre}</div>
               <div className="text-sm text-stone-500">
-                {c.mesero} · {minutosDesde(c.abierta_en)} min
+                {c.mesero} · {tiempoDesde(c.abierta_en)}
               </div>
             </div>
             <div className="text-right">

@@ -54,13 +54,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [cargarUsuario],
   )
 
+  // Cierra la sesión en el dispositivo de inmediato y avisa al servidor en segundo plano,
+  // así el botón "Salir" responde al instante aunque la API tarde o no esté disponible.
   const logout = useCallback(async () => {
-    try {
-      await api.post('/auth/logout')
-    } finally {
-      token.borrar()
-      setUsuario(null)
-    }
+    const actual = token.obtener()
+    token.borrar()
+    setUsuario(null)
+    if (!actual) return
+    api
+      .post('/auth/logout', null, { headers: { Authorization: `Bearer ${actual}` } })
+      .catch(() => {
+        // El token se revoca solo al expirar si el servidor no respondió
+      })
   }, [])
 
   const valor = useMemo(

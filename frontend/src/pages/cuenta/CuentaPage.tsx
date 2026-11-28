@@ -6,7 +6,7 @@ import { Modal } from '../../components/Modal'
 import { useTiempoReal } from '../../hooks/useTiempoReal'
 import { Cargando } from '../../layout/Cargando'
 import { api, mensajeDeError } from '../../lib/api'
-import { dinero, hora, minutosDesde } from '../../lib/formato'
+import { dinero, hora, tiempoDesde } from '../../lib/formato'
 import type { Cuenta, Platillo } from '../../lib/tipos'
 import { Comanda } from './Comanda'
 import { ESTILO_PLATILLO } from './estilos'
@@ -72,7 +72,7 @@ export function CuentaPage() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold">Mesa {cuenta.mesa.nombre}</h1>
           <p className="text-sm text-stone-500">
-            {cuenta.comensales} personas · {cuenta.mesero} · abierta a las {hora(cuenta.abierta_en)} ({minutosDesde(cuenta.abierta_en)} min)
+            {cuenta.comensales} personas · {cuenta.mesero} · abierta a las {hora(cuenta.abierta_en)} (hace {tiempoDesde(cuenta.abierta_en)})
           </p>
         </div>
         {cuenta.estado === 'cuenta_pedida' && (

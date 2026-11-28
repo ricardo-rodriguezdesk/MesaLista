@@ -1,4 +1,4 @@
-import { dinero, minutosDesde } from '../../lib/formato'
+import { dinero, tiempoDesde } from '../../lib/formato'
 import type { Mesa, Zona } from '../../lib/tipos'
 import { ESTILO_MESA } from './estilos'
 
@@ -21,7 +21,7 @@ export function Lista({ zonas, onElegir }: { zonas: Zona[]; onElegir: (mesa: Mes
                 <span className="text-2xl font-bold">{mesa.nombre}</span>
                 {mesa.cuenta ? (
                   <span className="text-sm">
-                    {dinero(mesa.cuenta.total)} · {mesa.cuenta.comensales} pers. · {minutosDesde(mesa.cuenta.abierta_en)} min
+                    {dinero(mesa.cuenta.total)} · {mesa.cuenta.comensales} pers. · {tiempoDesde(mesa.cuenta.abierta_en)}
                   </span>
                 ) : (
                   <span className="text-sm opacity-90">
